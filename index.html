@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Íslenska">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Íslenska</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #6b6b6b;
+      --line: #d9d9d9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --fg: #f2f2f2;
+        --muted: #9a9a9a;
+        --line: #333333;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+    h1 { font-size: 1.5rem; margin: 0; font-weight: 600; }
+    .letter { font-size: 7rem; line-height: 1; margin: 8px 0; }
+    p { margin: 0; color: var(--muted); max-width: 32ch; line-height: 1.4; }
+    button {
+      font: inherit;
+      font-size: 1.1rem;
+      padding: 14px 28px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+    }
+    button:active { opacity: 0.6; }
+    #status { font-size: 0.9rem; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Prototype is running</h1>
+  <div class="letter">þ</div>
+  <p>Tap to hear it. This also checks whether your phone has an Icelandic voice.</p>
+  <button id="play" type="button">Play</button>
+  <p id="status"></p>
+
+  <script>
+    const status = document.getElementById("status");
+    const btn = document.getElementById("play");
+
+    function findIcelandicVoice() {
+      const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("is")) || null;
+    }
+
+    btn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        status.textContent = "This browser has no speech support.";
+        return;
+      }
+      const voice = findIcelandicVoice();
+      const u = new SpeechSynthesisUtterance("þorn");
+      u.lang = "is-IS";
+      if (voice) u.voice = voice;
+      status.textContent = voice
+        ? "Icelandic voice found: " + voice.name
+        : "No Icelandic voice installed. Playing with a fallback voice.";
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    });
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.onvoiceschanged = () => {};
+    }
+  </script>
+</body>
+</html>
